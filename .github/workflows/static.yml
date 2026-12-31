@@ -1,5 +1,6 @@
-# Test, then deploy the static site to GitHub Pages
-name: Test and deploy to Pages
+# Run the unit tests on every push to main and on pull requests.
+# Publishing is handled by Pages itself ("Deploy from a branch": main), so there is no deploy job here.
+name: Tests
 
 on:
   # Runs on pushes targeting the default branch
@@ -12,18 +13,9 @@ on:
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
+# The token only needs to read the repo now that there is no deploy step
 permissions:
-  actions: read
   contents: read
-  pages: write
-  id-token: write
-
-# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
-concurrency:
-  group: "pages"
-  cancel-in-progress: false
 
 jobs:
   test:
@@ -37,28 +29,3 @@ jobs:
           node-version: 20
       - name: Run unit tests
         run: npm test
-
-  deploy:
-    needs: test
-    if: github.event_name != 'pull_request'
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-      - name: Prepare site (only the files the website needs)
-        run: |
-          mkdir _site
-          cp index.html style.css calc.js state.js script.js sw.js manifest.webmanifest _site/
-          cp -r assets _site/
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: '_site'
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
