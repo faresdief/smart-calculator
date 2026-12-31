@@ -1406,6 +1406,31 @@
     }
 })();
 
+/* ===== dark-mode switch: knob travel + aria-checked stay in sync ===== */
+(() => {
+  const btn = document.getElementById('btn-theme');
+  if (!btn || window.__btnThemeSw) return;
+  window.__btnThemeSw = true;
+  const knob = btn.querySelector('.theme-sw-knob');
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let stop = 0;
+  function sync(animate) {
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const was = btn.getAttribute('aria-checked') === 'true';
+    btn.setAttribute('aria-checked', dark ? 'true' : 'false');
+    if (animate && knob && !RM && was !== dark) {
+      knob.classList.remove('travelling');
+      void knob.offsetWidth;
+      knob.classList.add('travelling');
+      clearTimeout(stop);
+      stop = setTimeout(() => knob.classList.remove('travelling'), 540);
+    }
+  }
+  sync(false);
+  new MutationObserver(() => sync(true))
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+})();
+
 /* Bundled converter: keep identical to converter.js for the existing deployment file list. */
 (function (root, factory) {
     'use strict';
@@ -1609,29 +1634,4 @@ if (typeof document !== 'undefined') (function () {
     new MutationObserver(translate).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     populate(true);
     translate();
-})();
-
-/* ===== dark-mode switch: knob travel + aria-checked stay in sync ===== */
-(() => {
-  const btn = document.getElementById('btn-theme');
-  if (!btn || window.__btnThemeSw) return;
-  window.__btnThemeSw = true;
-  const knob = btn.querySelector('.theme-sw-knob');
-  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let stop = 0;
-  function sync(animate) {
-    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
-    const was = btn.getAttribute('aria-checked') === 'true';
-    btn.setAttribute('aria-checked', dark ? 'true' : 'false');
-    if (animate && knob && !RM && was !== dark) {
-      knob.classList.remove('travelling');
-      void knob.offsetWidth;
-      knob.classList.add('travelling');
-      clearTimeout(stop);
-      stop = setTimeout(() => knob.classList.remove('travelling'), 540);
-    }
-  }
-  sync(false);
-  new MutationObserver(() => sync(true))
-    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 })();
