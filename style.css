@@ -805,6 +805,9 @@ svg {
   background:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.35);translate:0 0;
   transition:translate .44s cubic-bezier(.3,1.35,.5,1)}
 #btn-theme[aria-checked="true"] .theme-sw-knob{translate:26px 0}
+/* keep the squash inside the pill: the knob stretches inward, away from the nearest wall */
+#btn-theme .theme-sw-knob{transform-origin:0% 50%}
+#btn-theme[aria-checked="true"] .theme-sw-knob{transform-origin:100% 50%}
 @keyframes btn-themeSquash{0%{scale:1 1}32%{scale:1.42 .76}66%{scale:.92 1.1}100%{scale:1 1}}
 #btn-theme .theme-sw-knob.travelling{animation:btn-themeSquash .46s cubic-bezier(.3,.8,.4,1) both}
 @media (prefers-reduced-motion: reduce){
